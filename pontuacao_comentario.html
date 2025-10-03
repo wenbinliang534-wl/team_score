@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Contador Amarelo</title>
+  <style>
+    /* Substitua 'digital.woff2' pelo arquivo da sua fonte digital (mesma pasta) */
+    @font-face {
+      font-family: 'Digital';
+      src: url('digital.woff2') format('woff2');
+      font-weight: normal;
+      font-style: normal;
+      font-display: swap;
+    }
+
+    :root{
+      --bg: #FFEB3B; /* amarelo */
+      --text: #111;
+      --shadow: rgba(0,0,0,0.15);
+    }
+
+    html,body{
+      height:100%;
+      margin:0;
+      font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;
+      background:var(--bg);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+    }
+
+    .wrap{
+      height:100%;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      padding:20px;
+      box-sizing:border-box;
+    }
+
+    .card{
+      width:420px;
+      max-width:95%;
+      background:rgba(255,255,255,0.06);
+      border-radius:18px;
+      box-shadow:0 8px 30px var(--shadow);
+      overflow:hidden;
+      display:flex;
+      flex-direction:column;
+      text-align:center;
+      user-select:none;
+    }
+
+    .score-area{
+      position:relative;
+      padding:28px 16px;
+      background:transparent;
+    }
+
+    .score{
+      font-family: 'Digital', monospace; /* usa a fonte digital */
+      font-size:110px;
+      line-height:1;
+      color:var(--text);
+      text-shadow: 0 3px 0 rgba(255,255,255,0.15);
+      margin:12px 0 6px 0;
+    }
+
+    .hint{
+      font-size:14px;
+      color:rgba(0,0,0,0.6);
+      margin-top:6px;
+    }
+
+    .controls{
+      display:flex;
+      gap:12px;
+      padding:18px;
+      justify-content:center;
+      background:rgba(0,0,0,0.03);
+    }
+
+    .btn{
+      -webkit-tap-highlight-color: transparent;
+      padding:12px 18px;
+      border-radius:10px;
+      background:rgba(255,255,255,0.8);
+      border:0;
+      font-weight:700;
+      cursor:pointer;
+      box-shadow:0 6px 18px rgba(0,0,0,0.08);
+      transition:transform .12s ease, box-shadow .12s ease;
+    }
+
+    .btn:active{ transform:translateY(2px) scale(.995); }
+
+    .big-area{
+      position:relative;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+    }
+
+    /* Áreas invisíveis clicáveis: cima / baixo */
+    .tap-zone{
+      position:absolute;
+      left:0; right:0;
+      height:50%;
+      cursor:pointer;
+    }
+    .tap-up{ top:0; }
+    .tap-down{ bottom:0; }
+
+    /* pequena animação de pulso ao alterar */
+    .pulse{
+      animation: pulse .28s ease;
+    }
+    @keyframes pulse{ 0%{ transform:scale(1); } 50%{ transform:scale(1.06);} 100%{ transform:scale(1);} }
+
+    /* responsivo */
+    @media (max-width:420px){
+      .score{ font-size:72px; }
+    }
+
+    /* foco acessível */
+    .btn:focus{ outline:3px solid rgba(0,0,0,0.12); }
+
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="card" role="application" aria-label="Contador amarelo">
+      <div class="score-area big-area">
+        <div class="tap-zone tap-up" title="Clique em cima para aumentar" aria-hidden="true"></div>
+        <div id="score" class="score" aria-live="polite">0</div>
+        <div class="tap-zone tap-down" title="Clique em baixo para diminuir" aria-hidden="true"></div>
+        <div class="hint">Clique em cima para ↑ aumentar, em baixo para ↓ diminuir — pressione Z para zerar</div>
+      </div>
+
+      <div class="controls">
+        <button id="downBtn" class="btn" aria-label="Diminuir">-</button>
+        <button id="resetBtn" class="btn" aria-label="Zerar">Zerar (Z)</button>
+        <button id="upBtn" class="btn" aria-label="Aumentar">+</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // Elementos
+    const scoreEl = document.getElementById('score');
+    const upBtn = document.getElementById('upBtn');
+    const downBtn = document.getElementById('downBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const tapUp = document.querySelector('.tap-up');
+    const tapDown = document.querySelector('.tap-down');
+
+    // Valor do placar (inteiro)
+    let score = 0;
+
+    function updateDisplay(){
+      // atualiza texto com número (sem vírgulas)
+      scoreEl.textContent = String(score);
+      // animação curta
+      scoreEl.classList.remove('pulse');
+      // forçar reflow para reiniciar animação
+      void scoreEl.offsetWidth;
+      scoreEl.classList.add('pulse');
+    }
+
+    function increase(){ score += 1; updateDisplay(); }
+    function decrease(){ score -= 1; updateDisplay(); }
+    function resetScore(){ score = 0; updateDisplay(); }
+
+    // handlers de clique
+    upBtn.addEventListener('click', increase);
+    downBtn.addEventListener('click', decrease);
+    resetBtn.addEventListener('click', resetScore);
+
+    // zonas de clique (em cima / em baixo)
+    tapUp.addEventListener('click', increase);
+    tapDown.addEventListener('click', decrease);
+
+    // atalho teclado: Z ou z para zerar
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'z' || e.key === 'Z'){
+        resetScore();
+        // evitar acionar quando foco em input (se houver)
+        if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+      }
+      // setas opcionais: cima/baixo
+      if(e.key === 'ArrowUp'){ increase(); }
+      if(e.key === 'ArrowDown'){ decrease(); }
+    });
+
+    // Toque: impedir seleção incômoda
+    ['touchstart','touchend'].forEach(ev=>{
+      document.addEventListener(ev, (e)=> e.preventDefault(), {passive:false});
+    });
+
+    // Inicializa
+    updateDisplay();
+
+    // Dica: se quiser salvar o placar entre recargas, descomente as linhas abaixo
+    // const STORAGE_KEY = 'contador_amarelo_v1';
+    // function save(){ localStorage.setItem(STORAGE_KEY, String(score)); }
+    // function load(){ const s = localStorage.getItem(STORAGE_KEY); if(s!==null) score = parseInt(s,10)||0; }
+    // load(); updateDisplay();
+    // // e chamar save() dentro de increase/decrease/resetScore
+
+  </script>
+</body>
+</html>

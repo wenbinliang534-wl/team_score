@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+    <style>
+        @font-face {
+            font-family: 'DS-Digital';
+            src: url('DS-DIGI.TTF') format('truetype');
+            /* Caminho para o arquivo */
+        }
+
+        .digital-text {
+            font-family: 'DS-Digital', sans-serif;
+            /* Define a fonte digital */
+        }
+
+        body {
+            background-color: yellow;
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+        }
+
+        .digital-text {
+            font-size: 40vw;
+        }
+    </style>
+</head>
+
+<body onkeydown="esckey(event)">
+    <p id="num" class="digital-text">0</p>
+    <script>
+        const pagNum = document.getElementById("num");
+        let fen = 0;
+        function atualizarPonto() {
+            pagNum.textContent = fen;
+        }
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'z' || e.key === 'Z') {
+                fen = 0;
+                atualizarPonto();
+                // evitar acionar quando foco em input (se houver)
+                if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
+            }
+            // setas opcionais: cima/baixo
+            if (e.key === 'ArrowUp') { fen += 1; atualizarPonto(); }
+            if (e.key === 'ArrowDown') { fen -= 1; atualizarPonto(); }
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Placar Azul x Amarelo</title>
+  <style>
+    @font-face {
+      font-family: 'DS-Digital';
+      src: url('DS-DIGI.TTF') format('truetype');
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      display: flex;
+      height: 100vh;
+      font-family: 'DS-Digital', sans-serif;
+    }
+
+    .lado {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 18vw;
+      color: black;
+      line-height: 1;
+    }
+
+    .azul {
+      background-color: #2196F3; /* Azul */
+      color: white;
+    }
+
+    .amarelo {
+      background-color: #FFEB3B; /* Amarelo */
+      color: black;
+    }
+
+    /* .pulse {
+      animation: pulse .2s ease;
+    } */
+
+    /* @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    } */
+  </style>
+</head>
+<body>
+  <div id="azul" class="lado azul">0</div>
+  <div id="amarelo" class="lado amarelo">0</div>
+
+  <script>
+    const azulEl = document.getElementById("azul");
+    const amareloEl = document.getElementById("amarelo");
+
+    let pontosAzul = 0;
+    let pontosAmarelo = 0;
+
+    function atualizar(el, valor) {
+      el.textContent = valor;
+    //   el.classList.remove("pulse");
+    //   void el.offsetWidth;
+    //   el.classList.add("pulse");
+    }
+
+    document.addEventListener("keydown", (e) => {
+      // --- Equipe Azul ---
+      if (e.key === "w" || e.key === "W") { pontosAzul++; atualizar(azulEl, pontosAzul); }
+      if (e.key === "s" || e.key === "S") { pontosAzul--; atualizar(azulEl, pontosAzul); }
+      if (e.key === "z" || e.key === "Z") { pontosAzul = 0; atualizar(azulEl, pontosAzul); }
+
+      // --- Equipe Amarela ---
+      if (e.key === "ArrowUp") { pontosAmarelo++; atualizar(amareloEl, pontosAmarelo); }
+      if (e.key === "ArrowDown") { pontosAmarelo--; atualizar(amareloEl, pontosAmarelo); }
+      if (e.key === "m" || e.key === "M") { pontosAmarelo = 0; atualizar(amareloEl, pontosAmarelo); }
+    });
+  </script>
+</body>
+</html>
